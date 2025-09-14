@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinNews Hub - Financial News Aggregator</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body class="light-mode">
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>FinNews Hub</h1>
+                </div>
+                <div class="theme-toggle">
+                    <button id="theme-toggle-btn">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search news...">
+                </div>
+                <div class="filter-dropdown">
+                    <button id="filter-btn">
+                        <i class="fas fa-filter"></i> Filters
+                    </button>
+                    <div class="filter-content" id="filter-content">
+                        <div class="filter-section">
+                            <h4>Time Range</h4>
+                            <select id="time-filter">
+                                <option value="60">Last Hour</option>
+                                <option value="360">Last 6 Hours</option>
+                                <option value="720">Last 12 Hours</option>
+                                <option value="1440" selected>Last 24 Hours</option>
+                                <option value="4320">Last 3 Days</option>
+                                <option value="10080">Last Week</option>
+                            </select>
+                        </div>
+                        <div class="filter-section">
+                            <h4>Category</h4>
+                            <select id="category-filter">
+                                <option value="">All Categories</option>
+                                <!-- Categories will be loaded dynamically -->
+                            </select>
+                        </div>
+                        <div class="filter-section">
+                            <h4>Sentiment</h4>
+                            <select id="sentiment-filter">
+                                <option value="">All</option>
+                                <option value="positive">Positive</option>
+                                <option value="neutral">Neutral</option>
+                                <option value="negative">Negative</option>
+                            </select>
+                        </div>
+                        <div class="filter-section">
+                            <h4>Sources</h4>
+                            <div id="sources-filter" class="checkbox-group">
+                                <!-- Sources will be loaded dynamically -->
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button id="apply-filters">Apply</button>
+                            <button id="reset-filters">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="dashboard">
+                <div class="sidebar">
+                    <div class="widget market-overview">
+                        <h3>Market Overview</h3>
+                        <div class="market-indices">
+                            <div class="market-index" id="sp500">
+                                <span class="index-name">S&P 500</span>
+                                <span class="index-value">--</span>
+                                <span class="index-change">--</span>
+                            </div>
+                            <div class="market-index" id="nasdaq">
+                                <span class="index-name">NASDAQ</span>
+                                <span class="index-value">--</span>
+                                <span class="index-change">--</span>
+                            </div>
+                            <div class="market-index" id="djia">
+                                <span class="index-name">Dow Jones</span>
+                                <span class="index-value">--</span>
+                                <span class="index-change">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="widget watchlist">
+                        <h3>Watchlist</h3>
+                        <div class="watchlist-controls">
+                            <input type="text" id="add-symbol" placeholder="Add symbol...">
+                            <button id="add-symbol-btn"><i class="fas fa-plus"></i></button>
+                        </div>
+                        <div class="watchlist-items" id="watchlist-items">
+                            <!-- Watchlist items will be loaded dynamically -->
+                            <div class="empty-watchlist">
+                                <p>Add stocks to your watchlist</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="widget economic-events">
+                        <h3>Economic Calendar</h3>
+                        <div class="events-list" id="events-list">
+                            <!-- Events will be loaded dynamically -->
+                            <div class="loading-events">
+                                <p>Loading events...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content">
+                    <div class="news-controls">
+                        <div class="view-options">
+                            <button class="view-btn active" data-view="card"><i class="fas fa-th-large"></i></button>
+                            <button class="view-btn" data-view="list"><i class="fas fa-list"></i></button>
+                        </div>
+                        <div class="refresh-control">
+                            <span id="last-updated">Last updated: Never</span>
+                            <button id="refresh-btn"><i class="fas fa-sync-alt"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="news-container card-view" id="news-container">
+                        <!-- News items will be loaded dynamically -->
+                        <div class="loading-news">
+                            <div class="spinner"></div>
+                            <p>Loading news...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="pagination">
+                        <button id="load-more">Load More</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2025 FinNews Hub. All data is for informational purposes only.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#" id="about-link">About</a>
+                    <a href="#" id="settings-link">Settings</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal for stock details -->
+    <div class="modal" id="stock-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-stock-title">Stock Details</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="stock-details">
+                    <div class="stock-price-container">
+                        <div class="current-price">
+                            <span id="modal-stock-price">--</span>
+                            <span id="modal-stock-change">--</span>
+                        </div>
+                        <div class="price-details">
+                            <div class="price-detail">
+                                <span class="detail-label">Open</span>
+                                <span id="modal-stock-open">--</span>
+                            </div>
+                            <div class="price-detail">
+                                <span class="detail-label">High</span>
+                                <span id="modal-stock-high">--</span>
+                            </div>
+                            <div class="price-detail">
+                                <span class="detail-label">Low</span>
+                                <span id="modal-stock-low">--</span>
+                            </div>
+                            <div class="price-detail">
+                                <span class="detail-label">Prev Close</span>
+                                <span id="modal-stock-prev">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stock-chart-container">
+                        <canvas id="stock-chart"></canvas>
+                    </div>
+                    
+                    <div class="stock-news">
+                        <h3>Related News</h3>
+                        <div id="modal-stock-news">
+                            <!-- Stock news will be loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>Appearance</h3>
+                    <div class="setting-item">
+                        <label for="theme-select">Theme</label>
+                        <select id="theme-select">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                            <option value="system">System Default</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>News Preferences</h3>
+                    <div class="setting-item">
+                        <label for="refresh-interval">Auto-refresh Interval</label>
+                        <select id="refresh-interval">
+                            <option value="0">Off</option>
+                            <option value="30" selected>30 seconds</option>
+                            <option value="60">1 minute</option>
+                            <option value="300">5 minutes</option>
+                            <option value="600">10 minutes</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="news-count">News Items Per Page</label>
+                        <select id="news-count">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>Notifications</h3>
+                    <div class="setting-item checkbox">
+                        <input type="checkbox" id="enable-notifications">
+                        <label for="enable-notifications">Enable Notifications</label>
+                    </div>
+                    <div class="setting-item checkbox">
+                        <input type="checkbox" id="notify-watchlist">
+                        <label for="notify-watchlist">Watchlist Alerts</label>
+                    </div>
+                    <div class="setting-item checkbox">
+                        <input type="checkbox" id="notify-breaking">
+                        <label for="notify-breaking">Breaking News</label>
+                    </div>
+                </div>
+                
+                <div class="settings-actions">
+                    <button id="save-settings">Save Settings</button>
+                    <button id="reset-settings">Reset to Default</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div class="modal" id="about-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>About FinNews Hub</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="about-content">
+                    <p>FinNews Hub is a financial news aggregator that brings together the latest market news from various sources.</p>
+                    <p>Features include:</p>
+                    <ul>
+                        <li>Real-time news updates from multiple sources</li>
+                        <li>Stock price tracking and watchlists</li>
+                        <li>Economic calendar with important events</li>
+                        <li>Sentiment analysis of news articles</li>
+                        <li>Customizable filters and preferences</li>
+                    </ul>
+                    <p>Data is sourced from public RSS feeds and financial APIs.</p>
+                    <p>Version: 2.0.0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js for stock charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Main application scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+</body>
+</html>

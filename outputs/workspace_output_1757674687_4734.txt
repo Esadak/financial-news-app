@@ -1,0 +1,9 @@
+total 60
+drwxr-xr-x 3 root root   139 Sep 12 10:57 .
+drwxr-xr-x 1 root root   137 Sep 12 10:57 ..
+-rw-r--r-- 1 root root   185 Sep 12 10:57 .env
+-rw-r--r-- 1 root root  2217 Sep 12 10:57 README.md
+-rw-r--r-- 1 root root  5475 Sep 12 10:57 index.js
+drwxr-xr-x 2 root root  4096 Sep 12 10:58 outputs
+-rw-r--r-- 1 root root 34203 Sep 12 10:57 package-lock.json
+-rw-r--r-- 1 root root   534 Sep 12 10:57 package.json

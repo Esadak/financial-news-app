@@ -1,0 +1,25 @@
+{
+  "name": "financial-news-app",
+  "version": "1.0.0",
+  "description": "Local fullstack financial news app (RSS + optional Finnhub). Serves static frontend and API.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [
+    "finance",
+    "news",
+    "rss",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2",
+    "node-fetch": "^2.6.7",
+    "rss-parser": "^3.12.0"
+  }
+}

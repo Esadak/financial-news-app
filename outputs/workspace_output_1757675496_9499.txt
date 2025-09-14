@@ -1,0 +1,7 @@
+Server would start on port 9876
+Application enhanced with new features:
+1. Modern responsive UI with dark/light mode
+2. Sentiment analysis for news articles
+3. Stock tracking and visualization
+4. User preferences and customization
+5. Enhanced filtering and search capabilities

@@ -1,0 +1,169 @@
+const express = require('express');
+const RSSParser = require('rss-parser');
+const fetch = require('node-fetch');
+const cors = require('cors');
+const path = require('path');
+require('dotenv').config();
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const parser = new RSSParser({timeout: 10000});
+
+const RSS_FEEDS = [
+  {name: 'Reuters Markets', url: 'https://feeds.reuters.com/reuters/marketsNews'},
+  {name: 'CNBC', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html'},
+  // Google News search-based RSS (English).
+  {name: 'Google News - Markets', url: 'https://news.google.com/rss/search?q=market OR stock OR central+bank OR inflation&hl=en-US&gl=US&ceid=US:en'},
+  {name: 'Google News - Stocks', url: 'https://news.google.com/rss/search?q=stocks OR stocks+news&hl=en-US&gl=US&ceid=US:en'}
+];
+
+async function fetchRssItems() {
+  const items = [];
+  for (const feed of RSS_FEEDS) {
+    try {
+      const parsed = await parser.parseURL(feed.url);
+      const sourceName = (parsed && parsed.title) ? parsed.title : feed.name;
+      if (parsed && parsed.items) {
+        parsed.items.forEach(item => {
+          items.push({
+            title: item.title || '',
+            link: item.link || item.guid || '',
+            pubDate: item.isoDate || item.pubDate || null,
+            content: item.contentSnippet || item.content || item.summary || '',
+            source: sourceName
+          });
+        });
+      }
+    } catch (err) {
+      console.error('RSS fetch error for', feed.url, err && err.message);
+    }
+  }
+  return items;
+}
+
+async function fetchFinnhubItems() {
+  const key = process.env.FINNHUB_API_KEY;
+  if (!key) return [];
+  try {
+    const res = await fetch(`https://finnhub.io/api/v1/news?category=general&token=${key}`);
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+    return data.map(n => ({
+      title: n.headline || '',
+      link: n.url || '',
+      pubDate: n.datetime ? (new Date(n.datetime * 1000)).toISOString() : null,
+      content: n.summary || '',
+      source: 'Finnhub'
+    }));
+  } catch (err) {
+    console.error('Finnhub error', err && err.message);
+    return [];
+  }
+}
+
+function dedupeAndNormalize(items) {
+  const seen = new Map();
+  const out = [];
+  for (const it of items) {
+    const key = ((it.title || '') + '||' + (it.link || '')).trim();
+    if (seen.has(key)) continue;
+    seen.set(key, true);
+    // normalize pubDate to ISO if possible
+    let date = null;
+    if (it.pubDate) {
+      try {
+        date = new Date(it.pubDate);
+        if (!isNaN(date)) date = date.toISOString();
+        else date = null;
+      } catch (e) { date = null; }
+    }
+    out.push({
+      title: it.title || '',
+      link: it.link || '',
+      pubDate: date,
+      content: it.content || '',
+      source: it.source || ''
+    });
+  }
+  return out;
+}
+
+function timeAgoISO(iso) {
+  if (!iso) return '';
+  const diff = Date.now() - new Date(iso).getTime();
+  const sec = Math.floor(diff / 1000);
+  if (sec < 60) return sec + 's';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return min + 'm';
+  const h = Math.floor(min / 60);
+  if (h < 24) return h + 'h';
+  const d = Math.floor(h / 24);
+  return d + 'd';
+}
+
+// Basic endpoint: get latest news (merged from RSS + optional Finnhub)
+app.get('/api/news', async (req, res) => {
+  try {
+    const q = (req.query.q || '').toLowerCase();
+    const limit = parseInt(req.query.limit) || 100;
+    const sinceMinutes = parseInt(req.query.sinceMinutes || '1440'); // default 24h
+
+    const [rssItems, finnhubItems] = await Promise.all([fetchRssItems(), fetchFinnhubItems()]);
+    let items = rssItems.concat(finnhubItems);
+    items = dedupeAndNormalize(items);
+
+    // filter by query if provided
+    if (q) {
+      items = items.filter(it => (it.title + ' ' + it.content + ' ' + it.source).toLowerCase().includes(q));
+    }
+
+    // filter by sinceMinutes
+    if (sinceMinutes > 0) {
+      const cutoff = Date.now() - (sinceMinutes * 60 * 1000);
+      items = items.filter(it => {
+        if (!it.pubDate) return false;
+        const t = new Date(it.pubDate).getTime();
+        return !isNaN(t) && t >= cutoff;
+      });
+    }
+
+    // compute timeAgo and sort by date desc
+    items = items.map(it => {
+      return {...it, timeAgo: timeAgoISO(it.pubDate)};
+    }).sort((a,b) => {
+      const ta = a.pubDate ? new Date(a.pubDate).getTime() : 0;
+      const tb = b.pubDate ? new Date(b.pubDate).getTime() : 0;
+      return tb - ta;
+    });
+
+    res.json(items.slice(0, limit));
+  } catch (err) {
+    console.error('Error in /api/news', err && err.message);
+    res.status(500).json({error: 'internal'});
+  }
+});
+
+// Simple economic events (static demo). You can replace this with a real calendar API.
+app.get('/api/events', (req, res) => {
+  const events = [
+    {id:1, title: 'ECB Rate Decision', date: '2025-09-25', notes: 'Expected announcement from ECB'},
+    {id:2, title: 'US Jobs Report (NFP)', date: '2025-10-03', notes: 'Monthly employment data'},
+    {id:3, title: 'Federal Reserve FOMC Meeting', date: '2025-11-01', notes: 'Rate decision and statement'}
+  ];
+  res.json(events);
+});
+
+// Serve frontend static files
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Fallback to index.html
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server listening on http://localhost:${PORT}`);
+});

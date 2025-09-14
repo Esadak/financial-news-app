@@ -1,0 +1,57 @@
+# Financial News — Local Fullstack App
+
+Detta är en enkel fullstack-applikation (backend + frontend) för att visa ekonominyheter lokalt på din maskin.
+Den samlar RSS-flöden (flera källor) och - om du vill - även Finnhub (valfritt API) för snabbare finansnyheter.
+
+## Innehåll
+- `index.js` — Express-server som exponerar API `/api/news` och `/api/events`, samt serverar frontend (mappen `public/`).
+- `public/` — enkel single-page frontend (HTML/CSS/JS).
+- `.env.example` — exempel på miljövariabler.
+- `package.json` — Node-dependencies & script.
+
+## Förutsättningar
+- Node.js (v16/18 eller senare rekommenderas)
+- npm (medföljer Node.js)
+
+## Installation & körning (snabbt)
+1. Packa upp ZIP-filen och öppna en terminal i mappen `financial-news-app`.
+2. Kopiera `.env.example` till `.env` och redigera om du vill:
+   ```bash
+   cp .env.example .env
+   # open .env and (optionally) add your FINNHUB_API_KEY
+   ```
+   - `FINNHUB_API_KEY` är valfri. Skapa ett gratis konto på https://finnhub.io om du vill använda deras nyheter.
+3. Installera beroenden:
+   ```bash
+   npm install
+   ```
+4. Starta servern:
+   ```bash
+   npm start
+   ```
+   Servern startar som standard på `http://localhost:5000`.
+
+5. Öppna webbläsaren och gå till:
+   ```
+   http://localhost:5000
+   ```
+
+## Vad appen gör
+- Hämtar och slår ihop nyheter från flera RSS-källor (Reuters, CNBC, Google News-sökningar).
+- Om `FINNHUB_API_KEY` är satt hämtas även nyheter från Finnhub.
+- Frontend pollar backend var 30 sekunder (kan ändras i UI) för nära-real-tidsuppdateringar.
+- Enkel filter/search i UI (sök efter företag, ticker eller ämne).
+
+## Anpassningar / nästa steg
+- Lägg till fler RSS-källor i `index.js` (array `RSS_FEEDS`).
+- Integrera Twitter/X-stream (behöver Twitter API).
+- Lägg till AI-sammanfattningar (OpenAI/Anthropic) via en `/api/summarize`-endpoint.
+- Koppla live-priser (IEX/Finnhub/AlphaVantage) för att visa kursreaktioner.
+
+## Felsökning
+- Om du får problem med `rss-parser` pga HTTPS/cert issues — prova på en annan maskin eller käll-URL.
+- Kontrollera att Node-versionen är modern (v16+ rekommenderas).
+- Kolla serverloggar i terminalen för detaljer.
+
+## Licens
+MIT

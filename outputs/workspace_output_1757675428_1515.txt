@@ -1,0 +1,16 @@
+Server listening on http://localhost:9876
+RSS fetch error for https://feeds.reuters.com/reuters/marketsNews getaddrinfo ENOTFOUND feeds.reuters.com
+RSS fetch error for https://www.bloomberg.com/feed/podcast/etf-report Status code 403
+Using cached news data
+Using cached news data
+Using cached news data
+Using cached news data
+Using cached news data
+Using cached news data
+Using cached news data
+RSS fetch error for https://feeds.reuters.com/reuters/marketsNews getaddrinfo ENOTFOUND feeds.reuters.com
+RSS fetch error for https://www.bloomberg.com/feed/podcast/etf-report Status code 403
+Using cached news data
+Using cached news data
+Using cached news data
+Using cached news data

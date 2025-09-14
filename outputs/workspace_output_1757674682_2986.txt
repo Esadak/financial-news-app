@@ -1,0 +1,5 @@
+# Copy to .env and edit as needed
+# Optional: FINNHUB_API_KEY - sign up at https://finnhub.io for a free key (rate limits apply)
+FINNHUB_API_KEY=
+# Server port (default 5000)
+PORT=5000

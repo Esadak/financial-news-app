@@ -1,0 +1,33 @@
+{
+  "name": "financial-news-app",
+  "version": "2.0.0",
+  "description": "Enhanced financial news aggregator with stock tracking, sentiment analysis, and customizable UI",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [
+    "finance",
+    "news",
+    "rss",
+    "express",
+    "stocks",
+    "sentiment-analysis"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2",
+    "node-fetch": "^2.6.7",
+    "rss-parser": "^3.12.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
